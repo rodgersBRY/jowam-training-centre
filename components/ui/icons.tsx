@@ -21,6 +21,7 @@ import {
   LuCircleCheck,
   LuAward,
   LuGlobe,
+  LuBadgeCheck,
 } from "react-icons/lu";
 
 /**
@@ -63,6 +64,7 @@ export const PriceTagIcon = icon(LuBadgeDollarSign, 18);
 export const CheckIcon = icon(LuCircleCheck, 20);
 export const AwardIcon = icon(LuAward, 28);
 export const GlobeIcon = icon(LuGlobe, 28);
+export const BadgeCheckIcon = icon(LuBadgeCheck, 16);
 
 export const socialIcons = {
   instagram: InstagramIcon,

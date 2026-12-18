@@ -74,6 +74,23 @@ export const site = {
   ],
 } as const;
 
+/** NITA trade test accreditation (from NITA's accreditation letter). */
+export const nita = {
+  fullName: "National Industrial Training Authority",
+  centreCode: "1937",
+  trades: ["Barista", "Coffee Roasting"],
+  grades: ["III", "II", "I"],
+  testMonths: ["April", "August", "December"],
+  registrationFee: 5000,
+} as const;
+
+/** "III, II and I" / "April, August and December" */
+export function joinList(items: readonly string[]): string {
+  return items.length < 2
+    ? items.join("")
+    : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 /** Pre-filled WhatsApp deep link with an optional message. */
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${site.contact.whatsapp}`;

@@ -3,6 +3,7 @@ import { site } from "@/lib/data/site";
 import { courses } from "@/lib/data/courses";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
+import { NitaBadge } from "@/components/ui/NitaBadge";
 import {
   socialIcons,
   MailIcon,
@@ -30,6 +31,7 @@ export function Footer() {
             <p className="measure mt-5 text-[0.95rem] text-roast-text/85">
               {site.footerTagline}
             </p>
+            <NitaBadge showCode className="mt-5" />
             <div className="mt-6 flex gap-3">
               {site.social.map((s) => {
                 const Icon = socialIcons[s.icon];

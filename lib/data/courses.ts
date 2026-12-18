@@ -30,6 +30,8 @@ export type Course = {
   syllabus: SyllabusWeek[];
   outcomes: string[];
   careerOutcomes: string[];
+  /** NITA trade this course is accredited for; absent if not covered. */
+  nitaTrade?: "Barista" | "Coffee Roasting";
   /** Target SEO keywords (CONTENT-SEO §4). */
   keywords: string[];
 };
@@ -37,6 +39,7 @@ export type Course = {
 export const courses: Course[] = [
   {
     slug: "professional-barista-course",
+    nitaTrade: "Barista",
     title: "Professional Barista Course",
     shortTitle: "Professional Barista",
     tagline: "From first shot to full professional competency in five weeks.",
@@ -119,6 +122,7 @@ export const courses: Course[] = [
   },
   {
     slug: "professional-roasting-course",
+    nitaTrade: "Coffee Roasting",
     title: "Professional Coffee Roasting Course",
     shortTitle: "Professional Roasting",
     tagline: "Master green coffee, roast profiles, and the drum roaster.",

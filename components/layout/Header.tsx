@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import { Container } from "@/components/ui/Container";
 import { ChevronIcon } from "@/components/ui/icons";
 import Image from "next/image";
+import { NitaNavStamp } from "@/components/layout/NitaNavStamp";
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -165,6 +166,9 @@ export function Header() {
           >
             Intake ongoing
           </Link>
+
+          {/* Rotating NITA stamp (homepage, after the hero) */}
+          <NitaNavStamp />
 
           {/* Mobile menu toggle */}
           <button

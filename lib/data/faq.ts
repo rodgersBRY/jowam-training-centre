@@ -1,3 +1,6 @@
+import { nita, joinList } from "@/lib/data/site";
+import { formatPrice } from "@/lib/data/courses";
+
 export type FaqItem = {
   question: string;
   answer: string;
@@ -75,5 +78,15 @@ export const faqs: FaqItem[] = [
     answer:
       "Jowam Coffee Training Centre is at Pension Towers, 4th Floor, Loita Street, in Nairobi — easy to reach by matatu or on foot from the city centre.",
     scope: "general",
+  },
+  {
+    question: "Is Jowam NITA accredited?",
+    answer: `Yes. NITA has accredited Jowam as a trade test centre for ${nita.trades.join(" and ")}, Grades ${joinList(nita.grades)}. Our centre code is ${nita.centreCode}.`,
+    scope: "general",
+  },
+  {
+    question: "How do I sit the NITA trade test?",
+    answer: `Tests run in ${joinList(nita.testMonths)}. Registration costs ${formatPrice(nita.registrationFee)}, separate from your course fee. On the NITA booking form, enter our centre code, ${nita.centreCode}. Talk to us and we'll help you register.`,
+    scope: "schedule",
   },
 ];

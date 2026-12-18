@@ -17,6 +17,8 @@ import { CourseHero } from "@/components/sections/course/CourseHero";
 import { CoursePricing } from "@/components/sections/course/CoursePricing";
 import { CourseSidebar } from "@/components/sections/course/CourseSidebar";
 import { RequirementsSection } from "@/components/sections/course/RequirementsSection";
+import { NitaCard } from "@/components/sections/course/NitaCard";
+import { NitaTradeTest } from "@/components/sections/course/NitaTradeTest";
 import { RelatedCourses } from "@/components/sections/course/RelatedCourses";
 
 export function generateStaticParams() {
@@ -67,6 +69,8 @@ export default async function CoursePage({
           <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
             {/* Main content column */}
             <div className="space-y-16">
+              {course.nitaTrade && <NitaCard className="lg:hidden" />}
+
               {/* Course summary */}
               <Reveal>
                 <SectionHeading eyebrow="Overview" title="Course summary" />
@@ -144,6 +148,8 @@ export default async function CoursePage({
           </div>
         </Container>
       </section>
+
+      <NitaTradeTest course={course} />
 
       <RelatedCourses current={course} />
 

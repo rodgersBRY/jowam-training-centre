@@ -3,6 +3,7 @@ import { images } from "@/lib/data/images";
 import { cloudinaryUrl } from "@/lib/utils/cloudinary";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { about } from "@/lib/data/about";
 import { Reveal } from "@/components/interactive/Reveal";
 
 export function StorySection() {
@@ -43,6 +44,7 @@ export function StorySection() {
                 is what employers notice — and what makes the difference between
                 a graduate who survives a busy Saturday and one who owns it.
               </p>
+              <p>{about.nitaAccreditation}</p>
             </div>
           </Reveal>
 

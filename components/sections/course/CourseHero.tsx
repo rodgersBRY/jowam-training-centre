@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { NitaBadge } from "@/components/ui/NitaBadge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { formatPrice } from "@/lib/data/courses";
 import { cloudinaryUrl } from "@/lib/utils/cloudinary";
@@ -62,6 +63,7 @@ export function CourseHero({
             <span className="rounded-pill border border-brand-orange/40 bg-roast/40 px-3 py-1 text-[0.75rem] font-semibold text-brand-orange">
               Intake ongoing
             </span>
+            {course.nitaTrade && <NitaBadge />}
           </div>
 
           {/* H1 — one per page */}

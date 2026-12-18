@@ -5,6 +5,14 @@
    ============================================================ */
 
 @theme {
+  /* Slow spin for the compact NITA stamp ring */
+  --animate-nita-spin: nita-spin 18s linear infinite;
+  @keyframes nita-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   /* Color system — DESIGN §2 */
   --color-roast: #241b15; /* near-black warm brown */
   --color-paper: #faf6f0; /* warm off-white */
