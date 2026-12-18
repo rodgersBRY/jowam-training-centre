@@ -1,3 +1,6 @@
+import { formatPrice } from "@/lib/data/courses";
+import { joinList, nita } from "@/lib/data/site";
+
 export type BlogSection = {
   heading?: string;
   /** Paragraphs of body copy. */
@@ -27,6 +30,76 @@ export type BlogPost = {
  * blog pages and listed in the sitemap. New articles publish monthly.
  */
 export const posts: BlogPost[] = [
+  {
+    slug: "nita-trade-test-for-baristas-and-coffee-roasters",
+    title: "NITA trade test for baristas and coffee roasters: how it works",
+    description:
+      "What the NITA Government Trade Test means for baristas and coffee roasters in Kenya, how the grades work, when tests run and how to book at our Nairobi centre.",
+    date: "2026-12-18",
+    readMinutes: 4,
+    keywords: [
+      "NITA trade test barista",
+      "NITA barista certificate Kenya",
+      "coffee roasting trade test Kenya",
+      "NITA grade III barista",
+    ],
+    relatedCourse: "professional-barista-course",
+    sections: [
+      {
+        body: [
+          "The Government Trade Test is a practical exam run by the National Industrial Training Authority (NITA), the government body that sets standards for industrial training in Kenya. Pass it and you hold a NITA certificate for your trade and grade.",
+          "Jowam Coffee Training Centre is now a NITA accredited trade test centre for Barista and Coffee Roasting. That means you can sit the test in Nairobi, at the same centre where you trained.",
+        ],
+      },
+      {
+        heading: "Which trades and grades we test",
+        body: ["NITA has accredited us to test two trades, each at three grades."],
+        list: [
+          "Barista: Grades III, II and I",
+          "Coffee Roasting: Grades III, II and I",
+        ],
+      },
+      {
+        heading: "How the grades work",
+        body: [
+          "Grade III is the entry level. Grade II comes next, and Grade I is the highest of the three. Most people start at Grade III and move up as their skills and experience grow.",
+          "NITA sets the requirements for each grade. When you book, we'll tell you which grade fits where you are now.",
+        ],
+      },
+      {
+        heading: "When the tests run",
+        body: [
+          `Trade tests run three times a year, in ${joinList(nita.testMonths)}. NITA sends the timetable for each sitting to the centre, and we pass the dates on to everyone registered with us.`,
+        ],
+      },
+      {
+        heading: "How to book",
+        body: [
+          "Booking goes through NITA's own booking form. Here is how it works at Jowam:",
+        ],
+        list: [
+          "Talk to us first so we can confirm the trade, the grade and the sitting that suit you.",
+          "Fill in the NITA booking form for your trade and grade.",
+          `Write our centre code, ${nita.centreCode}, on the form. NITA uses it to place you at our centre.`,
+          `Pay the registration fee of ${formatPrice(nita.registrationFee)}. It is separate from any course fee.`,
+          "Sit the test at Jowam on the date NITA sets.",
+        ],
+      },
+      {
+        heading: "Do I need to do a course first?",
+        body: [
+          "If you're training with us, we'll help you pick a sitting once you finish your course. Our Professional Barista and Professional Coffee Roasting courses each run for five weeks and are taught hands-on, on professional equipment.",
+          "If you trained somewhere else or learned on the job, talk to us about booking a test here.",
+        ],
+      },
+      {
+        heading: "Questions?",
+        body: [
+          "Call or WhatsApp us, or visit the centre at Pension Towers on Loita Street. We'll walk you through the booking form and the dates for the next sitting.",
+        ],
+      },
+    ],
+  },
   {
     slug: "how-much-does-a-barista-course-cost-in-nairobi",
     title: "How much does a barista course cost in Nairobi?",
