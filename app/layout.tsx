@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     default: `${site.name} — ${site.tagline}`,
     template: `%s | ${site.name}`,
   },
-  description: site.description,
+  description: site.seoDescription,
   alternates: { canonical: "/" },
   // Google Search Console ownership — set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
   // to the token Google gives you (the "HTML tag" verification method).
@@ -41,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable}`}>
+    <html lang="en-KE" className={`${bricolage.variable} ${inter.variable}`}>
       <body>
         <JsonLd data={organizationSchema()} />
         <Header />

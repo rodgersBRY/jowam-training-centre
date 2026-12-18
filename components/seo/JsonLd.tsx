@@ -1,5 +1,7 @@
 import { site } from "@/lib/data/site";
 import { courses, type Course } from "@/lib/data/courses";
+import { courseImages } from "@/lib/data/images";
+import { cloudinaryUrl } from "@/lib/utils/cloudinary";
 import type { FaqItem } from "@/lib/data/faq";
 
 /** Render a JSON-LD script tag. */
@@ -13,15 +15,29 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-/** EducationalOrganization — rendered sitewide in the root layout. */
+export const orgId = `${site.url}/#organization`;
+const logoUrl = `${site.url}/logo.png`;
+
+/** EducationalOrganization + LocalBusiness — rendered sitewide in the root layout. */
 export function organizationSchema(): Record<string, unknown> {
+  const phones = site.contact.phones.map((p) => `+${p.raw}`);
   return {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
+    "@type": ["EducationalOrganization", "LocalBusiness"],
+    "@id": orgId,
     name: site.name,
     url: site.url,
+    logo: logoUrl,
+    image: logoUrl,
     email: site.contact.email,
-    telephone: `+${site.contact.phones[0].raw}`,
+    telephone: phones[0],
+    contactPoint: phones.map((telephone) => ({
+      "@type": "ContactPoint",
+      telephone,
+      contactType: "customer service",
+      areaServed: "KE",
+      availableLanguage: "en",
+    })),
     address: {
       "@type": "PostalAddress",
       streetAddress: `${site.address.building}, ${site.address.street}`,
@@ -34,6 +50,25 @@ export function organizationSchema(): Record<string, unknown> {
       latitude: site.address.geo.lat,
       longitude: site.address.geo.long,
     },
+    openingHoursSpecification: site.hours.map((h) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: h.dayOfWeek,
+      opens: h.opens,
+      closes: h.closes,
+    })),
+    areaServed: [
+      { "@type": "City", name: "Nairobi" },
+      { "@type": "Country", name: "Kenya" },
+    ],
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "Trade test centre accreditation",
+      recognizedBy: {
+        "@type": "GovernmentOrganization",
+        name: "National Industrial Training Authority (NITA)",
+        url: "https://www.nita.go.ke",
+      },
+    },
     sameAs: site.social.map((s) => s.href),
   };
 }
@@ -41,6 +76,7 @@ export function organizationSchema(): Record<string, unknown> {
 /** Course schema with a price offer (CONTENT-SEO §8). */
 export function courseSchema(course: Course): Record<string, unknown> {
   const url = `${site.url}/courses/${course.slug}`;
+  const imageId = courseImages[course.slug];
 
   const offer = (price: number) => ({
     "@type": "Offer",
@@ -74,10 +110,26 @@ export function courseSchema(course: Course): Record<string, unknown> {
     name: course.title,
     description: course.summary,
     url,
+    inLanguage: "en-KE",
+    ...(imageId
+      ? {
+          image: cloudinaryUrl(imageId, {
+            width: 1200,
+            height: 630,
+            crop: "fill",
+          }),
+        }
+      : {}),
+    ...(course.nitaTrade
+      ? {
+          educationalCredentialAwarded:
+            "NITA Government Trade Test (Grades III, II and I)",
+        }
+      : {}),
     provider: {
       "@type": "EducationalOrganization",
+      "@id": orgId,
       name: site.name,
-      url: site.url,
     },
     offers: course.online
       ? [offer(course.price), offer(course.online.price)]
@@ -93,7 +145,7 @@ export function faqSchema(items: FaqItem[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: items.map((f) => ({
+    mainEntity: items.filter((f) => !f.noSchema).map((f) => ({
       "@type": "Question",
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },

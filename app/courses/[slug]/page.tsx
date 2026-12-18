@@ -4,6 +4,7 @@ import { courses, getCourseBySlug } from "@/lib/data/courses";
 import { courseImages } from "@/lib/data/images";
 import { faqs } from "@/lib/data/faq";
 import { testimonials } from "@/lib/data/testimonials";
+import { site } from "@/lib/data/site";
 import { pageMetadata } from "@/lib/utils/metadata";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -34,9 +35,11 @@ export async function generateMetadata({
   const course = getCourseBySlug(slug);
   if (!course) return {};
   return pageMetadata({
-    title: course.title,
-    description: course.summary,
+    title: course.seoTitle ?? course.title,
+    description: course.seoDescription ?? course.summary,
     path: `/courses/${course.slug}`,
+    absoluteTitle: Boolean(course.seoTitle),
+    image: `${site.url}/courses/${course.slug}/opengraph-image`,
   });
 }
 

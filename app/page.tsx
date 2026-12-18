@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { site } from "@/lib/data/site";
 import { faqs } from "@/lib/data/faq";
 import { getUpcomingEvents } from "@/lib/data/events";
 import { pageMetadata } from "@/lib/utils/metadata";
@@ -9,7 +10,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { FaqAccordion } from "@/components/interactive/FaqAccordion";
 import { Reveal } from "@/components/interactive/Reveal";
 import { WhatsAppButton } from "@/components/interactive/WhatsAppButton";
-import { JsonLd, coursesListSchema } from "@/components/seo/JsonLd";
+import { JsonLd, coursesListSchema, faqSchema } from "@/components/seo/JsonLd";
 import { HeroSection } from "@/components/sections/home/HeroSection";
 import { IntroSection } from "@/components/sections/home/IntroSection";
 import { WhyChooseUsSection } from "@/components/sections/home/WhyChooseUsSection";
@@ -27,9 +28,9 @@ const homeFaqs = faqs
   .slice(0, 4);
 
 export const metadata: Metadata = pageMetadata({
-  title: "Professional Barista & Coffee Roasting Training",
-  description:
-    "Hands-on barista and coffee roasting courses — espresso extraction, milk texturing, latte art, manual brewing, cupping, and roast profiling. Learn from the fundamentals to job-ready in five weeks.",
+  title: "Barista and Coffee Roasting Courses in Nairobi | Jowam",
+  description: site.seoDescription,
+  absoluteTitle: true,
   path: "/",
 });
 
@@ -39,6 +40,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={coursesListSchema()} />
+      <JsonLd data={faqSchema(homeFaqs)} />
 
       <HeroSection />
       {nextEvent && <EventModal event={nextEvent} />}

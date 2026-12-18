@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronIcon } from "@/components/ui/icons";
+import { JsonLd, breadcrumbSchema } from "@/components/seo/JsonLd";
 import { cn } from "@/lib/utils/cn";
 
 export type Crumb = { label: string; href?: string };
@@ -13,6 +14,7 @@ export function Breadcrumbs({
 }) {
   return (
     <nav aria-label="Breadcrumb" className={className}>
+      <JsonLd data={breadcrumbSchema(items)} />
       <ol className="flex flex-wrap items-center gap-1.5 text-[0.8rem] text-paper/75">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;

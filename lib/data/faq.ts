@@ -6,6 +6,8 @@ export type FaqItem = {
   answer: string;
   /** Optional grouping; used to pull course-specific FAQs. */
   scope?: "general" | "cost" | "schedule" | "certificate";
+  /** Keep out of FAQPage JSON-LD (answer holds the centre code or fee). */
+  noSchema?: boolean;
 };
 
 /**
@@ -83,10 +85,12 @@ export const faqs: FaqItem[] = [
     question: "Is Jowam NITA accredited?",
     answer: `Yes. NITA has accredited Jowam as a trade test centre for ${nita.trades.join(" and ")}, Grades ${joinList(nita.grades)}. Our centre code is ${nita.centreCode}.`,
     scope: "general",
+    noSchema: true,
   },
   {
     question: "How do I sit the NITA trade test?",
     answer: `Tests run in ${joinList(nita.testMonths)}. Registration costs ${formatPrice(nita.registrationFee)}, separate from your course fee. On the NITA booking form, enter our centre code, ${nita.centreCode}. Talk to us and we'll help you register.`,
     scope: "schedule",
+    noSchema: true,
   },
 ];

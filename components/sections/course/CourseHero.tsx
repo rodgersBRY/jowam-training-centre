@@ -50,7 +50,7 @@ export function CourseHero({
 
           {/* Eyebrow */}
           <p className="text-small font-semibold uppercase tracking-[0.12em] text-brand-orange mb-4">
-            {course.duration} &middot; Weekly intakes
+            {course.duration} &middot; Nairobi &middot; Weekly intakes
           </p>
 
           {/* Status badges */}

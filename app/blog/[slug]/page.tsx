@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { ArrowIcon } from "@/components/ui/icons";
 import { WhatsAppButton } from "@/components/interactive/WhatsAppButton";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { JsonLd, orgId } from "@/components/seo/JsonLd";
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -25,9 +25,13 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
   if (!post) return {};
   return pageMetadata({
-    title: post.title,
+    title: `${post.title} | Jowam`,
+    absoluteTitle: true,
     description: post.description,
     path: `/blog/${post.slug}`,
+    ogType: "article",
+    publishedTime: post.date,
+    image: post.image?.startsWith("http") ? post.image : undefined,
   });
 }
 
@@ -54,7 +58,13 @@ export default async function BlogPostPage({
           datePublished: post.date,
           dateModified: post.date,
           author: { "@type": "Organization", name: site.name },
-          publisher: { "@type": "Organization", name: site.name },
+          publisher: {
+            "@type": "Organization",
+            "@id": orgId,
+            name: site.name,
+            logo: { "@type": "ImageObject", url: `${site.url}/logo.png` },
+          },
+          ...(post.image?.startsWith("http") ? { image: post.image } : {}),
           mainEntityOfPage: url,
           keywords: post.keywords.join(", "),
         }}

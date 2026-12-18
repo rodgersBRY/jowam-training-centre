@@ -34,6 +34,9 @@ export type Course = {
   nitaTrade?: "Barista" | "Coffee Roasting";
   /** Target SEO keywords (CONTENT-SEO §4). */
   keywords: string[];
+  /** Meta title (brand included) and description; fall back to title/summary. */
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export const courses: Course[] = [
@@ -42,7 +45,11 @@ export const courses: Course[] = [
     nitaTrade: "Barista",
     title: "Professional Barista Course",
     shortTitle: "Professional Barista",
-    tagline: "From first shot to full professional competency in five weeks.",
+    tagline:
+      "From first shot to full professional competency in five weeks, at our training bar in Nairobi.",
+    seoTitle: "Professional Barista Course in Nairobi | Jowam",
+    seoDescription:
+      "Espresso, milk and latte art, manual brewing and bar service, learned over five hands-on weeks in Nairobi. NITA certified, with the trade test done here.",
     summary:
       "A comprehensive five-week programme that takes you from barista basics to full professional competency — espresso science, manual brewing, latte art, and café operations, taught hands-on on professional equipment.",
     duration: "5 weeks",
@@ -126,6 +133,9 @@ export const courses: Course[] = [
     title: "Professional Coffee Roasting Course",
     shortTitle: "Professional Roasting",
     tagline: "Master green coffee, roast profiles, and the drum roaster.",
+    seoTitle: "Coffee Roasting Course in Nairobi | Jowam",
+    seoDescription:
+      "Five weeks on a drum roaster in Nairobi. Grade green coffee, build roast profiles and cup your own batches at a NITA certified centre.",
     summary:
       "A deep dive into the craft of coffee roasting. Over five weeks you will learn to evaluate green coffee, develop and document roast profiles, operate a drum roaster, and produce market-ready batches.",
     duration: "5 weeks",
@@ -190,6 +200,9 @@ export const courses: Course[] = [
     title: "Basic Refresher Training",
     shortTitle: "Basic Refresher",
     tagline: "Sharpen the essentials in two focused weeks.",
+    seoTitle: "Barista Refresher Training in Nairobi | Jowam",
+    seoDescription:
+      "Two weeks back on the bar for working baristas in Nairobi. Sharpen your espresso, milk and service skills with hands-on practice.",
     summary:
       "A two-week programme for working baristas sharpening their skills and employers upskilling café staff. Fast, practical, and focused on the fundamentals that matter most on the bar.",
     duration: "2 weeks",

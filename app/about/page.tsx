@@ -20,7 +20,8 @@ import { WhyChooseUsList } from "@/components/sections/about/WhyChooseUsList";
 const aboutFaqs = faqs.filter((f) => f.scope === "general");
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Jowam Coffee Training Centre",
+  title: "About Jowam Coffee Training Centre, Nairobi",
+  absoluteTitle: true,
   description:
     "A premium, hands-on coffee school in Nairobi. Meet our instructors, see the facility, and learn the philosophy behind our training.",
   path: "/about",

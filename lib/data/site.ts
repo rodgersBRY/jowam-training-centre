@@ -7,9 +7,11 @@ export const site = {
   shortName: "Jowam",
   tagline: "Professional Barista & Coffee Roasting Training",
   description:
-    "Many people know Kenya for producing some of the world's finest coffee. Fewer know how much skill goes into preparing every great cup. Jowam Training Centre was founded with one simple goal, to create a place where anyone with an interest in coffee could learn from experienced professionals, gain practical skills, and build confidence for the future.",
+    "Many people know Kenya for producing some of the world's finest coffee. Fewer know how much skill goes into preparing every great cup. Jowam Coffee Training Centre was founded with one simple goal, to create a place where anyone with an interest in coffee could learn from experienced professionals, gain practical skills, and build confidence for the future.",
+  seoDescription:
+    "Hands-on barista and coffee roasting courses in Nairobi. Five weeks on professional equipment, at a NITA certified training centre on Loita Street.",
   footerTagline:
-    "Jowam Training Centre was founded with one simple goal. To create a place where anyone with an interest in coffee could learn from experienced professionals, gain practical skills, and build confidence for the future.",
+    "Jowam Coffee Training Centre was founded with one simple goal. To create a place where anyone with an interest in coffee could learn from experienced professionals, gain practical skills, and build confidence for the future.",
   // Set to the production origin before launch.
   url: "https://jowamtrainingcentre.co.ke",
   developer: {
@@ -41,8 +43,20 @@ export const site = {
   },
 
   hours: [
-    { days: "Monday – Friday", time: "8:00 AM – 5:00 PM" },
-    { days: "Saturday", time: "9:00 AM – 1:00 PM" },
+    {
+      days: "Monday – Friday",
+      time: "8:00 AM – 5:00 PM",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "17:00",
+    },
+    {
+      days: "Saturday",
+      time: "9:00 AM – 1:00 PM",
+      dayOfWeek: ["Saturday"],
+      opens: "09:00",
+      closes: "13:00",
+    },
   ],
 
   social: [

@@ -82,7 +82,7 @@ export default function GalleryPage() {
             <SectionHeading
               eyebrow="Gallery"
               title="More Than Pictures"
-              lead="Some moments are difficult to describe with words. The concentration before a perfect espresso shot. The laughter during practical sessions. The satisfaction of finally pouring your first latte art. The friendships formed over coffee. Here's a glimpse into everyday life at Jowam Training Centre."
+              lead="Some moments are difficult to describe with words. The concentration before a perfect espresso shot. The laughter during practical sessions. The satisfaction of finally pouring your first latte art. The friendships formed over coffee. Here's a glimpse into everyday life at Jowam Coffee Training Centre."
             />
           </Reveal>
           <Reveal className="mt-10">
