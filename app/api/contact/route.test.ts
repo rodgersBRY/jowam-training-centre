@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendContactNotification } from "@/lib/utils/emailjs-server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  contactNotifyConfigured,
+  sendContactNotification,
+} from "@/lib/utils/email";
 import { POST } from "./route";
 
-vi.mock("@/lib/utils/emailjs-server", () => ({
-  contactNotifyConfigured: true,
+vi.mock("@/lib/utils/email", () => ({
+  contactNotifyConfigured: vi.fn(),
   sendContactNotification: vi.fn(),
 }));
 
@@ -27,6 +30,10 @@ function post(body: unknown, ip = `10.0.0.${++nextIp}`) {
   );
 }
 
+beforeEach(() => {
+  vi.mocked(contactNotifyConfigured).mockReturnValue(true);
+});
+
 afterEach(() => {
   vi.resetAllMocks();
   vi.restoreAllMocks();
@@ -36,7 +43,22 @@ describe("POST /api/contact", () => {
   it("sends a normal submission", async () => {
     const res = await post({ ...valid, referral_note: "" });
     expect(await res.json()).toEqual({ ok: true });
-    expect(sendContactNotification).toHaveBeenCalledOnce();
+    expect(sendContactNotification).toHaveBeenCalledWith(valid);
+  });
+
+  it("returns 500 when unconfigured", async () => {
+    vi.mocked(contactNotifyConfigured).mockReturnValue(false);
+    expect((await post(valid)).status).toBe(500);
+    expect(sendContactNotification).not.toHaveBeenCalled();
+  });
+
+  it("returns 502 when sending fails, logging only the error name", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = new Error("jane@example.com");
+    error.name = "application_error";
+    vi.mocked(sendContactNotification).mockRejectedValue(error);
+    expect((await post(valid)).status).toBe(502);
+    expect(console.error).toHaveBeenCalledWith("Contact email failed:", "application_error");
   });
 
   it("sends no email when the honeypot is filled", async () => {

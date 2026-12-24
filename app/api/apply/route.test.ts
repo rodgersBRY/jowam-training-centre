@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { courses } from "@/lib/data/courses";
-import { sendEnrolAdminNotification } from "@/lib/utils/emailjs-server";
+import {
+  enrolNotifyConfigured,
+  sendEnrolAdminNotification,
+} from "@/lib/utils/email";
 import { POST } from "./route";
 
-vi.mock("@/lib/utils/emailjs-server", () => ({
-  enrolNotifyConfigured: true,
+vi.mock("@/lib/utils/email", () => ({
+  enrolNotifyConfigured: vi.fn(),
   sendEnrolAdminNotification: vi.fn(),
 }));
 
@@ -45,6 +48,8 @@ beforeEach(() => {
   vi.stubEnv("N8N_REGISTRATION_WEBHOOK_URL", "https://n8n.invalid/webhook");
   vi.stubEnv("N8N_WEBHOOK_SECRET", "test-secret");
   vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(enrolNotifyConfigured).mockReturnValue(true);
 });
 
 afterEach(() => {
@@ -78,6 +83,41 @@ describe("POST /api/apply", () => {
     expect(await res.json()).toEqual({ ok: true });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
+  });
+
+  it("still succeeds when the email fails, logging only the error name", async () => {
+    const error = new Error("jane@example.com");
+    error.name = "rate_limit_exceeded";
+    vi.mocked(sendEnrolAdminNotification).mockRejectedValue(error);
+    expect((await post(valid)).status).toBe(200);
+    expect(console.error).toHaveBeenCalledWith("Enrolment email failed:", "rate_limit_exceeded");
+  });
+
+  it("skips the email when unconfigured", async () => {
+    vi.mocked(enrolNotifyConfigured).mockReturnValue(false);
+    expect((await post(valid)).status).toBe(200);
+    expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
+  });
+
+  it("logs only the status when the webhook rejects", async () => {
+    fetchMock.mockResolvedValue(new Response("no", { status: 403 }));
+    expect((await post(valid)).status).toBe(502);
+    expect(console.error).toHaveBeenCalledWith("Registration webhook returned status", 403);
+    expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
+  });
+
+  it("logs only the name and cause code when the webhook is unreachable", async () => {
+    fetchMock.mockRejectedValue(
+      new TypeError("fetch https://n8n.invalid/webhook failed", {
+        cause: { code: "ENOTFOUND" },
+      }),
+    );
+    expect((await post(valid)).status).toBe(502);
+    expect(console.error).toHaveBeenCalledWith(
+      "Registration webhook failed:",
+      "TypeError",
+      "ENOTFOUND",
+    );
   });
 
   it.each([null, [], "text", 1])("rejects a non-object body: %j", async (body) => {

@@ -4,7 +4,7 @@ import { isHoneypotFilled } from "@/lib/validation/honeypot";
 import {
   contactNotifyConfigured,
   sendContactNotification,
-} from "@/lib/utils/emailjs-server";
+} from "@/lib/utils/email";
 import { validateContactForm } from "@/lib/validation/contact";
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!contactNotifyConfigured) {
+  if (!contactNotifyConfigured()) {
     return NextResponse.json(
       { ok: false, message: "Contact form is not configured" },
       { status: 500 },
@@ -58,17 +58,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    await sendContactNotification({
-      to_email: process.env.ENROL_ADMIN_EMAIL ?? "",
-      from_name: result.data.name,
-      from_email: result.data.email,
-      from_phone: result.data.phone,
-      subject: result.data.subject,
-      message: result.data.message,
-    });
+    await sendContactNotification(result.data);
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("Contact email failed:", (error as Error).name);
     return NextResponse.json(
       { ok: false, message: "Could not send the email" },
       { status: 502 },

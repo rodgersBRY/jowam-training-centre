@@ -6,7 +6,7 @@ import { courses } from "@/lib/data/courses";
 import {
   enrolNotifyConfigured,
   sendEnrolAdminNotification,
-} from "@/lib/utils/emailjs-server";
+} from "@/lib/utils/email";
 
 const limiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
 
@@ -80,33 +80,37 @@ export async function POST(req: Request) {
       body: JSON.stringify(payload),
     });
     if (!upstream.ok) {
+      console.error("Registration webhook returned status", upstream.status);
       return NextResponse.json(
         { ok: false, message: "Could not record registration" },
         { status: 502 },
       );
     }
-  } catch {
+  } catch (error) {
+    // Names and codes only; the message can contain the webhook URL.
+    const { name, cause } = error as Error & { cause?: { code?: string } };
+    console.error("Registration webhook failed:", name, cause?.code ?? "");
     return NextResponse.json(
       { ok: false, message: "Could not reach the registration service" },
       { status: 502 },
     );
   }
 
-  if (enrolNotifyConfigured) {
+  if (enrolNotifyConfigured()) {
     const course = courses.find((c) => c.slug === result.data.courseSlug);
     try {
       await sendEnrolAdminNotification({
-        to_email: process.env.ENROL_ADMIN_EMAIL ?? "",
-        applicant_name: `${result.data.surname} ${result.data.otherNames}`,
-        applicant_phone: result.data.phone,
-        applicant_email: result.data.email,
-        course_title: course?.title ?? result.data.courseSlug,
+        name: `${result.data.surname} ${result.data.otherNames}`,
+        phone: result.data.phone,
+        email: result.data.email,
+        course: course?.title ?? result.data.courseSlug,
         format: result.data.format,
-        submitted_at: payload.submittedAt,
-        sheet_url: process.env.REGISTRATION_SHEET_URL ?? "",
+        submittedAt: payload.submittedAt,
+        sheetUrl: process.env.REGISTRATION_SHEET_URL,
       });
-    } catch {
+    } catch (error) {
       // Registration already recorded via webhook; email is best-effort only.
+      console.error("Enrolment email failed:", (error as Error).name);
     }
   }
 
