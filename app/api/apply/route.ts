@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { createRateLimiter, getClientIp } from "@/lib/utils/rate-limit";
+import { isHoneypotFilled } from "@/lib/validation/honeypot";
 import { validateRegistration } from "@/lib/validation/registration";
 import { courses } from "@/lib/data/courses";
 import {
@@ -6,7 +8,17 @@ import {
   sendEnrolAdminNotification,
 } from "@/lib/utils/emailjs-server";
 
+const limiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
+
 export async function POST(req: Request) {
+  const { allowed, retryAfter } = limiter.check(getClientIp(req));
+  if (!allowed) {
+    return NextResponse.json(
+      { ok: false, message: "Too many requests. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -15,6 +27,19 @@ export async function POST(req: Request) {
       { ok: false, message: "Invalid JSON" },
       { status: 400 },
     );
+  }
+
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid request body" },
+      { status: 400 },
+    );
+  }
+
+  // Answer as if it worked, so bots get no hint.
+  if (isHoneypotFilled(body)) {
+    console.warn("Honeypot filled; submission dropped");
+    return NextResponse.json({ ok: true });
   }
 
   const result = validateRegistration(body);
@@ -39,10 +64,19 @@ export async function POST(req: Request) {
     consentRecorded: true,
   };
 
+  // Still send without it, so a missing secret never drops a registration.
+  const secret = process.env.N8N_WEBHOOK_SECRET;
+  if (!secret) {
+    console.warn("N8N_WEBHOOK_SECRET is not set; sending without it");
+  }
+
   try {
     const upstream = await fetch(webhook, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(secret && { "X-Webhook-Secret": secret }),
+      },
       body: JSON.stringify(payload),
     });
     if (!upstream.ok) {

@@ -11,10 +11,12 @@ import {
   type RegistrationPayload,
 } from "@/lib/validation/registration";
 import { Button } from "@/components/ui/Button";
+import { Honeypot } from "@/components/ui/Honeypot";
+import { HONEYPOT_FIELD } from "@/lib/validation/honeypot";
 import { Field } from "../ui/InputField";
 
 type Errors = Partial<Record<string, string>>;
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "error" | "limited";
 
 const inputCls =
   "w-full min-h-[48px] rounded-card border border-line bg-white px-3.5 text-[16px] text-roast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange";
@@ -86,9 +88,16 @@ export function RegistrationForm({
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data satisfies RegistrationPayload),
+        body: JSON.stringify({
+          ...(parsed.data satisfies RegistrationPayload),
+          [HONEYPOT_FIELD]: fd.get(HONEYPOT_FIELD),
+        }),
       });
 
+      if (res.status === 429) {
+        setStatus("limited");
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
 
       track(AnalyticsEvent.registrationSubmit, {
@@ -120,6 +129,7 @@ export function RegistrationForm({
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6">
+      <Honeypot />
       <fieldset className={fieldset}>
         <legend className={legend}>1. Personal details</legend>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -405,6 +415,16 @@ export function RegistrationForm({
         >
           Something went wrong submitting your registration. Please try again,
           or reach us on WhatsApp.
+        </p>
+      )}
+
+      {status === "limited" && (
+        <p
+          role="alert"
+          className="rounded-card bg-brand-orange/10 p-3 text-[0.9rem] font-medium text-brand-orange"
+        >
+          Too many attempts from your network. Your details are still here.
+          Please wait 10 minutes and try again, or reach us on WhatsApp.
         </p>
       )}
 

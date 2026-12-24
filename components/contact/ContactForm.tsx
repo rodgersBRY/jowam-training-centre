@@ -4,9 +4,11 @@ import { useRef, useState } from "react";
 import { ContactPayload, contactSchema } from "@/lib/validation/contact";
 import { track, AnalyticsEvent } from "@/lib/utils/analytics";
 import { Button } from "@/components/ui/Button";
+import { Honeypot } from "@/components/ui/Honeypot";
+import { HONEYPOT_FIELD } from "@/lib/validation/honeypot";
 import { Field } from "../ui/InputField";
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "error" | "limited";
 type Errors = Partial<Record<string, string>>;
 
 const inputCls =
@@ -53,9 +55,16 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data satisfies ContactPayload),
+        body: JSON.stringify({
+          ...(parsed.data satisfies ContactPayload),
+          [HONEYPOT_FIELD]: fd.get(HONEYPOT_FIELD),
+        }),
       });
 
+      if (res.status === 429) {
+        setStatus("limited");
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
 
       track(AnalyticsEvent.contactSubmit);
@@ -79,6 +88,7 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-4">
+      <Honeypot />
       <div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id="name" label="Name" error={errors.name}>
@@ -149,6 +159,16 @@ export function ContactForm() {
         >
           Something went wrong sending your message. Please try again, or reach
           us on WhatsApp.
+        </p>
+      )}
+
+      {status === "limited" && (
+        <p
+          role="alert"
+          className="text-[0.85rem] font-medium text-brand-orange"
+        >
+          Too many attempts from your network. Your message is still here.
+          Please wait 10 minutes and try again, or reach us on WhatsApp.
         </p>
       )}
 
