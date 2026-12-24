@@ -51,10 +51,8 @@ export async function POST(req: Request) {
   }
 
   if (!contactNotifyConfigured()) {
-    return NextResponse.json(
-      { ok: false, message: "Contact form is not configured" },
-      { status: 500 },
-    );
+    console.error("Email is not configured; contact message was not delivered");
+    return NextResponse.json({ ok: true });
   }
 
   try {

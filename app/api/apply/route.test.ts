@@ -96,7 +96,11 @@ describe("POST /api/apply", () => {
   it("skips the email when unconfigured", async () => {
     vi.mocked(enrolNotifyConfigured).mockReturnValue(false);
     expect((await post(valid)).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+      "Email is not configured; enrolment email skipped",
+    );
   });
 
   it("logs only the status when the webhook rejects", async () => {

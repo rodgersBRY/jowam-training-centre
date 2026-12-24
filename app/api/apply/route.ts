@@ -112,6 +112,8 @@ export async function POST(req: Request) {
       // Registration already recorded via webhook; email is best-effort only.
       console.error("Enrolment email failed:", (error as Error).name);
     }
+  } else {
+    console.warn("Email is not configured; enrolment email skipped");
   }
 
   return NextResponse.json({ ok: true });

@@ -46,10 +46,16 @@ describe("POST /api/contact", () => {
     expect(sendContactNotification).toHaveBeenCalledWith(valid);
   });
 
-  it("returns 500 when unconfigured", async () => {
+  it("accepts the submission and logs an error when unconfigured", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(contactNotifyConfigured).mockReturnValue(false);
-    expect((await post(valid)).status).toBe(500);
+    const res = await post(valid);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     expect(sendContactNotification).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(
+      "Email is not configured; contact message was not delivered",
+    );
   });
 
   it("returns 502 when sending fails, logging only the error name", async () => {
