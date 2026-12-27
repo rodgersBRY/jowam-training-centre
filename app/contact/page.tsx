@@ -3,7 +3,6 @@ import { site } from "@/lib/data/site";
 import { images } from "@/lib/data/images";
 import { pageMetadata } from "@/lib/utils/metadata";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PageHero } from "@/components/ui/PageHero";
 import { AddressIcon, PhoneIcon, MailIcon } from "@/components/ui/icons";
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -36,7 +35,7 @@ export default function ContactPage() {
                 Send us a message
               </h2>
               <p className="mt-1 text-[0.9rem] text-brand-brown/80">
-                Tell us a little about yourself and what you'd like to know. We'll get back to you as soon as we can.
+                Tell us a little about yourself and what you&apos;d like to know. We&apos;ll get back to you as soon as we can.
               </p>
               <div className="mt-5">
                 <ContactForm />

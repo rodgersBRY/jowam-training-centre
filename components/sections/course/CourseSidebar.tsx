@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { formatPrice, type Course } from "@/lib/data/courses";
+import type { Course } from "@/lib/data/courses";
 import { whatsappLink } from "@/lib/data/site";
 import { NitaCard } from "@/components/sections/course/NitaCard";
 

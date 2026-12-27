@@ -33,13 +33,11 @@ export function Reveal({
     // Anything already in (or just below) the viewport on mount reveals right
     // away — this both animates above-the-fold content on load and guarantees
     // it can never get stuck hidden if the observer never fires.
-    if (el.getBoundingClientRect().top < window.innerHeight * 1.1) {
-      setVisible(true);
-      return;
-    }
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
+    const nearViewport =
+      el.getBoundingClientRect().top < window.innerHeight * 1.1;
+    if (nearViewport || typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
     const io = new IntersectionObserver(
       (entries) => {

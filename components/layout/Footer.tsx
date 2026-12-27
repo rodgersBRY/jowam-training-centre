@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/data/site";
 import { courses } from "@/lib/data/courses";
-import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { NitaBadge } from "@/components/ui/NitaBadge";
 import {

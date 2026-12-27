@@ -32,11 +32,14 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the courses dropdown on route change, outside click, or Escape.
-  useEffect(() => {
+  // Close the courses dropdown on route change.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
     setCoursesOpen(false);
-  }, [pathname]);
+  }
 
+  // Close it on outside click or Escape.
   useEffect(() => {
     if (!coursesOpen) return;
     const onPointerDown = (e: PointerEvent) => {

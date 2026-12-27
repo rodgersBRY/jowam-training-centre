@@ -3,7 +3,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { NitaBadge } from "@/components/ui/NitaBadge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { formatPrice } from "@/lib/data/courses";
 import { cloudinaryUrl } from "@/lib/utils/cloudinary";
 import type { Course } from "@/lib/data/courses";
 

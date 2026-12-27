@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { NitaSeal } from "@/components/ui/NitaSeal";
-import { Container } from "@/components/ui/Container";
 import { images } from "@/lib/data/images";
 import { cloudinaryUrl } from "@/lib/utils/cloudinary";
 
@@ -28,7 +27,7 @@ export function HeroSection() {
         <NitaSeal className="mb-6 md:absolute md:bottom-28 md:right-48 md:mb-0 lg:right-52" />
 
         <h1 className="text-[clamp(2.25rem,5.5vw,3.75rem)] font-bold leading-[1.1] text-paper max-w-[28ch] text-wrap-balance">
-          Kenya's Home of Professional Coffee Training
+          Kenya&apos;s Home of Professional Coffee Training
         </h1>
 
         {/* Skills taught — keyword line */}

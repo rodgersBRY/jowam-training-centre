@@ -31,11 +31,10 @@ export function CountUp({
     ).matches;
     if (reduce) return; // keep the final value, no animation
 
-    // Start from zero; if the section is below the fold this is invisible.
-    setDisplay(0);
-
     const io = new IntersectionObserver(
       (entries) => {
+        // Fires once on observe, so off-screen stats reset to zero unseen.
+        setDisplay(0);
         if (!entries[0]?.isIntersecting) return;
         io.disconnect();
         const start = performance.now();
