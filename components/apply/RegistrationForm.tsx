@@ -13,10 +13,12 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Honeypot } from "@/components/ui/Honeypot";
 import { HONEYPOT_FIELD } from "@/lib/validation/honeypot";
+import { TURNSTILE_FIELD } from "@/lib/validation/turnstile";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
 import { Field } from "../ui/InputField";
 
 type Errors = Partial<Record<string, string>>;
-type Status = "idle" | "submitting" | "success" | "error" | "limited";
+type Status = "idle" | "submitting" | "success" | "error" | "limited" | "unverified";
 
 const inputCls =
   "w-full min-h-[48px] rounded-card border border-line bg-white px-3.5 text-[16px] text-roast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange";
@@ -36,6 +38,11 @@ export function RegistrationForm({
   const [courseSlug, setCourseSlug] = useState(defaultCourse ?? "");
   const [format, setFormat] = useState<ClassFormat>(defaultFormat);
   const formRef = useRef<HTMLFormElement>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  // Tokens work once, so the widget is remounted after each attempt.
+  const [attempt, setAttempt] = useState(0);
+  // Set when the server says why the spam check failed.
+  const [serverMessage, setServerMessage] = useState("");
 
   const onlineAvailable = Boolean(getCourseBySlug(courseSlug)?.online);
   // Force in-person when the chosen course has no online option.
@@ -82,6 +89,12 @@ export function RegistrationForm({
     }
 
     setErrors({});
+    if (!turnstileToken) {
+      setStatus("unverified");
+      return;
+    }
+
+    setServerMessage("");
     setStatus("submitting");
 
     try {
@@ -91,6 +104,7 @@ export function RegistrationForm({
         body: JSON.stringify({
           ...(parsed.data satisfies RegistrationPayload),
           [HONEYPOT_FIELD]: fd.get(HONEYPOT_FIELD),
+          [TURNSTILE_FIELD]: turnstileToken,
         }),
       });
 
@@ -98,7 +112,13 @@ export function RegistrationForm({
         setStatus("limited");
         return;
       }
-      if (!res.ok) throw new Error("Request failed");
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        if (result?.code?.startsWith("verification_")) {
+          setServerMessage(result.message);
+        }
+        throw new Error("Request failed");
+      }
 
       track(AnalyticsEvent.registrationSubmit, {
         course: parsed.data.courseSlug,
@@ -109,6 +129,8 @@ export function RegistrationForm({
       form.reset();
     } catch {
       setStatus("error");
+    } finally {
+      setAttempt((count) => count + 1);
     }
   }
 
@@ -413,8 +435,8 @@ export function RegistrationForm({
           role="alert"
           className="rounded-card bg-brand-orange/10 p-3 text-[0.9rem] font-medium text-brand-orange"
         >
-          Something went wrong submitting your registration. Please try again,
-          or reach us on WhatsApp.
+          {serverMessage ||
+            "Something went wrong submitting your registration. Please try again, or reach us on WhatsApp."}
         </p>
       )}
 
@@ -425,6 +447,14 @@ export function RegistrationForm({
         >
           Too many attempts from your network. Your details are still here.
           Please wait 10 minutes and try again, or reach us on WhatsApp.
+        </p>
+      )}
+
+      <TurnstileWidget key={attempt} onToken={setTurnstileToken} />
+
+      {status === "unverified" && !turnstileToken && (
+        <p role="alert" className="text-[0.85rem] font-medium text-brand-orange">
+          Please wait for the spam check above to finish, then submit again.
         </p>
       )}
 

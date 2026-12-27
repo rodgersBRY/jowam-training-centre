@@ -4,7 +4,10 @@ import {
   enrolNotifyConfigured,
   sendEnrolAdminNotification,
 } from "@/lib/utils/email";
+import { verifyTurnstile } from "@/lib/utils/turnstile";
 import { POST } from "./route";
+
+vi.mock("@/lib/utils/turnstile", () => ({ verifyTurnstile: vi.fn() }));
 
 vi.mock("@/lib/utils/email", () => ({
   enrolNotifyConfigured: vi.fn(),
@@ -50,6 +53,8 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(enrolNotifyConfigured).mockReturnValue(true);
+  vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret");
+  vi.mocked(verifyTurnstile).mockResolvedValue("passed");
 });
 
 afterEach(() => {
@@ -60,12 +65,13 @@ afterEach(() => {
 
 describe("POST /api/apply", () => {
   it("forwards a normal submission with the secret header", async () => {
-    const res = await post({ ...valid, referral_note: "" });
+    const res = await post({ ...valid, referral_note: "", turnstileToken: "token" });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     const init = fetchMock.mock.calls[0][1];
     expect(init.headers["X-Webhook-Secret"]).toBe("test-secret");
     expect(JSON.parse(init.body)).not.toHaveProperty("referral_note");
+    expect(JSON.parse(init.body)).not.toHaveProperty("turnstileToken");
     expect(sendEnrolAdminNotification).toHaveBeenCalledOnce();
   });
 
@@ -128,6 +134,23 @@ describe("POST /api/apply", () => {
     const res = await post(body);
     expect(res.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["rejected", 403],
+    ["unavailable", 503],
+  ] as const)("makes no outbound call when the spam check is %s", async (result, status) => {
+    vi.mocked(verifyTurnstile).mockResolvedValue(result);
+    expect((await post(valid)).status).toBe(status);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
+  });
+
+  it("refuses submissions when the Turnstile secret is unset", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    expect((await post(valid)).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sendEnrolAdminNotification).not.toHaveBeenCalled();
   });
 
   it("returns 429 after 10 requests from one IP", async () => {

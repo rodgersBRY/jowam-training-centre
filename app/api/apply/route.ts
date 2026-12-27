@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createRateLimiter, getClientIp } from "@/lib/utils/rate-limit";
 import { isHoneypotFilled } from "@/lib/validation/honeypot";
+import { checkTurnstile } from "@/lib/utils/turnstile-guard";
 import { validateRegistration } from "@/lib/validation/registration";
 import { courses } from "@/lib/data/courses";
 import {
@@ -49,6 +50,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+
+  const blocked = await checkTurnstile(req, body);
+  if (blocked) return blocked;
 
   const webhook = process.env.N8N_REGISTRATION_WEBHOOK_URL;
   if (!webhook) {

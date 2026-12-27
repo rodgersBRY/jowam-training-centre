@@ -82,6 +82,22 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
+            <h2>Spam protection</h2>
+            <p>
+              Our forms use Cloudflare Turnstile to keep out automated spam.
+              Cloudflare checks details about your browser and connection, such
+              as your IP address, to tell people from bots. Its{" "}
+              <a
+                href="https://www.cloudflare.com/privacypolicy/"
+                className="font-semibold text-brand-orange underline"
+              >
+                privacy policy
+              </a>{" "}
+              explains how it handles that information.
+            </p>
+          </section>
+
+          <section>
             <h2>How long we keep it</h2>
             <p>
               We retain registration records for as long as necessary to

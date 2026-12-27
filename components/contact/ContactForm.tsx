@@ -6,9 +6,11 @@ import { track, AnalyticsEvent } from "@/lib/utils/analytics";
 import { Button } from "@/components/ui/Button";
 import { Honeypot } from "@/components/ui/Honeypot";
 import { HONEYPOT_FIELD } from "@/lib/validation/honeypot";
+import { TURNSTILE_FIELD } from "@/lib/validation/turnstile";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
 import { Field } from "../ui/InputField";
 
-type Status = "idle" | "sending" | "sent" | "error" | "limited";
+type Status = "idle" | "sending" | "sent" | "error" | "limited" | "unverified";
 type Errors = Partial<Record<string, string>>;
 
 const inputCls =
@@ -18,6 +20,11 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const formRef = useRef<HTMLFormElement>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  // Tokens work once, so the widget is remounted after each attempt.
+  const [attempt, setAttempt] = useState(0);
+  // Set when the server says why the spam check failed.
+  const [serverMessage, setServerMessage] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,6 +56,12 @@ export function ContactForm() {
 
     setErrors({});
 
+    if (!turnstileToken) {
+      setStatus("unverified");
+      return;
+    }
+
+    setServerMessage("");
     setStatus("sending");
 
     try {
@@ -58,6 +71,7 @@ export function ContactForm() {
         body: JSON.stringify({
           ...(parsed.data satisfies ContactPayload),
           [HONEYPOT_FIELD]: fd.get(HONEYPOT_FIELD),
+          [TURNSTILE_FIELD]: turnstileToken,
         }),
       });
 
@@ -65,12 +79,20 @@ export function ContactForm() {
         setStatus("limited");
         return;
       }
-      if (!res.ok) throw new Error("Request failed");
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        if (result?.code?.startsWith("verification_")) {
+          setServerMessage(result.message);
+        }
+        throw new Error("Request failed");
+      }
 
       track(AnalyticsEvent.contactSubmit);
       setStatus("sent");
     } catch {
       setStatus("error");
+    } finally {
+      setAttempt((count) => count + 1);
     }
   }
 
@@ -157,8 +179,8 @@ export function ContactForm() {
           role="alert"
           className="text-[0.85rem] font-medium text-brand-orange"
         >
-          Something went wrong sending your message. Please try again, or reach
-          us on WhatsApp.
+          {serverMessage ||
+            "Something went wrong sending your message. Please try again, or reach us on WhatsApp."}
         </p>
       )}
 
@@ -169,6 +191,14 @@ export function ContactForm() {
         >
           Too many attempts from your network. Your message is still here.
           Please wait 10 minutes and try again, or reach us on WhatsApp.
+        </p>
+      )}
+
+      <TurnstileWidget key={attempt} onToken={setTurnstileToken} />
+
+      {status === "unverified" && !turnstileToken && (
+        <p role="alert" className="text-[0.85rem] font-medium text-brand-orange">
+          Please wait for the spam check above to finish, then send again.
         </p>
       )}
 
